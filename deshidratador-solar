@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Deshidratador Solar 3D</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    #gui {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(255,255,255,0.9); padding: 10px;
+      border-radius: 8px; font-family: sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="gui">
+    <label>Ángulo de inclinación: <input type="range" id="angle" min="0" max="60" value="20"></label>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf0f0f0);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.set(2, 2, 3);
+
+    const renderer = new THREE.WebGLRenderer();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+    const light = new THREE.DirectionalLight(0xffffff, 1);
+    light.position.set(5, 10, 7.5);
+    scene.add(light);
+
+    const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x555555 });
+    const panelMaterial = new THREE.MeshStandardMaterial({ color: 0x0077ff });
+    const chamberMaterial = new THREE.MeshStandardMaterial({ color: 0xaaaaaa });
+
+    // Colector 1
+    const colector1 = new THREE.Mesh(new THREE.BoxGeometry(1.01, 0.01, 0.7), panelMaterial);
+    colector1.position.set(0, 0.06, 0);
+    scene.add(colector1);
+
+    // Cámara de secado
+    const chamber = new THREE.Mesh(new THREE.BoxGeometry(1.01, 0.5, 0.7), chamberMaterial);
+    chamber.position.set(0, 0.35, 0);
+    scene.add(chamber);
+
+    // Colector 2
+    const colector2 = new THREE.Mesh(new THREE.BoxGeometry(1.00, 0.01, 1.00), panelMaterial);
+    colector2.position.set(0, 0.06, 1.0);
+    scene.add(colector2);
+
+    // Base
+    const base1 = new THREE.Mesh(new THREE.BoxGeometry(1.01, 0.1, 0.7), frameMaterial);
+    base1.position.set(0, -0.05, 0);
+    scene.add(base1);
+
+    const base2 = new THREE.Mesh(new THREE.BoxGeometry(1.00, 0.1, 1.00), frameMaterial);
+    base2.position.set(0, -0.05, 1.0);
+    scene.add(base2);
+
+    document.getElementById('angle').addEventListener('input', (e) => {
+      const angle = parseFloat(e.target.value);
+      const rad = angle * Math.PI / 180;
+      colector1.rotation.x = -rad;
+      colector2.rotation.x = -rad;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
